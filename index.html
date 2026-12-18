@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Gondola Heliostat - Level 1 Completion</title>
+  <title>Gondola Heliostat - Level 3 High-Speed Tracking</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -14,16 +14,16 @@
         <div><p>HELIO TRAINING</p><h1>GONDOLA RANGE</h1></div>
       </div>
       <div class="level-progress" aria-label="Level progress">
-        <span id="level1Dot" class="level-dot active" aria-label="Level 1 in progress">1</span><span class="progress-line"></span>
-        <span id="level2Dot" class="level-dot locked" aria-label="Level 2 locked">2</span><span class="progress-line"></span><span class="level-dot locked" aria-label="Level 3 locked">3</span>
+        <span id="level1Dot" class="level-dot complete" aria-label="Level 1 complete">1</span><span class="progress-line"></span>
+        <span id="level2Dot" class="level-dot complete" aria-label="Level 2 complete">2</span><span class="progress-line"></span><span id="level3Dot" class="level-dot active" aria-label="Level 3 in progress">3</span>
       </div>
       <button id="soundButton" class="icon-button" type="button" aria-label="Toggle sound">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4zm12.5-1.5a7 7 0 010 9M19 5a10 10 0 010 14"/></svg>
       </button>
     </header>
 
-    <section class="scene-wrap" aria-label="Level 1 training scene">
-      <svg id="scene" viewBox="0 0 1600 900" role="img" aria-label="Mountain aerial tramway with heliostat mirror mounts">
+    <section class="scene-wrap" aria-label="Level 3 high-speed collector tracking with crosswinds and rising water">
+      <svg id="scene" viewBox="0 0 1600 900" role="img" aria-label="Two mountain tramway cable lanes with fast moving collectors, look-ahead markers, heliostat mirrors, and lower control station">
         <defs>
           <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stop-color="#78a6c2"/><stop offset=".58" stop-color="#b9d1dc"/><stop offset="1" stop-color="#eef1eb"/>
@@ -41,6 +41,7 @@
             <stop offset="0" stop-color="#fffbd1" stop-opacity="1"/><stop offset=".25" stop-color="#fff6a6" stop-opacity=".9"/><stop offset="1" stop-color="#ffd56d" stop-opacity="0"/>
           </radialGradient>
           <filter id="softBlur"><feGaussianBlur stdDeviation="7"/></filter>
+          <clipPath id="stationClip"><rect x="1067" y="620" width="486" height="270" rx="5"/></clipPath>
         </defs>
 
         <rect width="1600" height="900" fill="url(#sky)"/>
@@ -70,8 +71,12 @@
         </g>
 
         <g class="tram-lines">
-          <path d="M-20 358L1620 548" class="cable rear"/><path d="M-20 388L1620 578" class="cable rear"/>
-          <path d="M-20 330L1620 520" class="cable foreground"/><path d="M-20 360L1620 550" class="cable foreground"/>
+          <path id="cableRear1" d="M-80 381Q800 483 1680 585" class="cable rear lane-two"/><path id="cableRear2" d="M-80 411Q800 513 1680 615" class="cable rear lane-two"/>
+          <path id="cableFront1" d="M-80 323Q800 425 1680 527" class="cable foreground"/><path id="cableFront2" d="M-80 353Q800 455 1680 557" class="cable foreground"/>
+        </g>
+        <g class="lane-markers" aria-hidden="true">
+          <g transform="translate(36 332)"><rect width="82" height="25" rx="4"/><text x="41" y="17" text-anchor="middle">LANE 1</text></g>
+          <g transform="translate(36 390)"><rect width="82" height="25" rx="4"/><text x="41" y="17" text-anchor="middle">LANE 2</text></g>
         </g>
 
         <g class="towers">
@@ -89,12 +94,27 @@
           <rect x="-34" y="-18" width="68" height="48" rx="8" class="gondola-body"/><rect x="-25" y="-8" width="50" height="26" rx="4" class="gondola-window"/>
         </g>
 
-        <g id="collector" class="collector" transform="translate(285 690)">
+        <g id="collector" class="collector selected-lane" transform="translate(100 341.7)">
           <ellipse cx="0" cy="66" rx="92" ry="14" fill="#263a3d" opacity=".28"/><line x1="0" y1="55" x2="0" y2="-25" class="collector-post"/>
           <circle cx="0" cy="-28" r="50" fill="#455d62" stroke="#d9e3df" stroke-width="6"/><circle cx="0" cy="-28" r="35" fill="#26393d" stroke="#81aeb6" stroke-width="4"/>
           <circle cx="0" cy="-28" r="15" fill="#bde8e7" opacity=".45"/>
           <g class="collector-rim"><path d="M-46-28H46M0-74V18M-32-60L32-2M32-60L-32-2"/></g>
           <rect x="-78" y="46" width="156" height="14" rx="7" fill="#26383b"/>
+        </g>
+        <g id="collector2" class="collector collector-lane-two" transform="translate(450 440.65) scale(.8)">
+          <ellipse cx="0" cy="66" rx="92" ry="14" fill="#263a3d" opacity=".28"/><line x1="0" y1="55" x2="0" y2="-25" class="collector-post"/>
+          <circle cx="0" cy="-28" r="50" fill="#455d62" stroke="#d9e3df" stroke-width="6"/><circle cx="0" cy="-28" r="35" fill="#26393d" stroke="#81aeb6" stroke-width="4"/>
+          <circle cx="0" cy="-28" r="15" fill="#bde8e7" opacity=".45"/>
+          <g class="collector-rim"><path d="M-46-28H46M0-74V18M-32-60L32-2M32-60L-32-2"/></g>
+          <rect x="-78" y="46" width="156" height="14" rx="7" fill="#26383b"/>
+        </g>
+        <g id="prediction1" class="prediction-marker" transform="translate(100 313.7)" aria-hidden="true">
+          <circle r="58"/><path d="M-72 0h14M58 0h14M0-72v14M0 58v14"/>
+          <text x="0" y="-66" text-anchor="middle">+1.8s</text>
+        </g>
+        <g id="prediction2" class="prediction-marker lane-two" transform="translate(450 418.25) scale(.8)" aria-hidden="true">
+          <circle r="58"/><path d="M-72 0h14M58 0h14M0-72v14M0 58v14"/>
+          <text x="0" y="-66" text-anchor="middle">+1.8s</text>
         </g>
 
         <g id="beamGroup">
@@ -149,30 +169,70 @@
           <g transform="translate(520 620)"><line x1="0" y1="0" x2="0" y2="-60"/><path d="M-8-60H10L15-51H-12Z"/></g>
           <g transform="translate(1420 650)"><line x1="0" y1="0" x2="0" y2="-68"/><path d="M-9-68H11L16-58H-13Z"/></g>
         </g>
+
+        <g id="lowerStation">
+          <path d="M1035 660L1110 595H1495L1570 660V900H1035Z" fill="#344b50" stroke="#263b40" stroke-width="9"/>
+          <path d="M1067 663H1538V884H1067Z" fill="#73888a"/>
+          <path d="M1035 660L1110 595H1495L1570 660" fill="none" stroke="#24393d" stroke-width="13"/>
+          <path d="M1067 663H1538M1067 735H1538" fill="none" stroke="#344d51" stroke-width="9"/>
+          <line x1="1070" y1="662" x2="1070" y2="884" stroke="#2d4449" stroke-width="10"/>
+          <line x1="1536" y1="662" x2="1536" y2="884" stroke="#2d4449" stroke-width="10"/>
+          <g clip-path="url(#stationClip)">
+            <path id="stationWater" d="M1068 850 Q1180 842 1300 850T1538 850V890H1068Z" fill="#4c9ba8" opacity=".82"/>
+            <path id="stationWaterline" d="M1068 850 Q1180 842 1300 850T1538 850" fill="none" stroke="#bcecf0" stroke-width="5" opacity=".85"/>
+            <path d="M1080 875C1140 865 1200 885 1260 875S1380 865 1440 875S1500 885 1540 875" fill="none" stroke="#d7f6f7" stroke-width="4" opacity=".28" class="water-shimmer"/>
+          </g>
+          <rect x="1092" y="682" width="68" height="52" rx="4" fill="#b9d1cf" stroke="#344b50" stroke-width="7"/>
+          <line x1="1126" y1="683" x2="1126" y2="732" stroke="#657f80" stroke-width="4"/>
+          <rect x="1448" y="680" width="62" height="54" rx="4" fill="#b9d1cf" stroke="#344b50" stroke-width="7"/>
+          <line x1="1479" y1="681" x2="1479" y2="733" stroke="#657f80" stroke-width="4"/>
+          <rect x="1260" y="714" width="112" height="170" rx="6" fill="#445c60" stroke="#2c4246" stroke-width="8"/>
+          <rect x="1283" y="744" width="66" height="49" rx="3" fill="#99b7b7" stroke="#273d41" stroke-width="5"/>
+          <circle cx="1316" cy="820" r="8" fill="#d5dfd9"/>
+          <text x="1305" y="640" text-anchor="middle" class="station-sign">LOWER CONTROL STATION</text>
+        </g>
       </svg>
 
       <aside class="mission-card">
-        <div class="mission-heading"><span class="mission-number">01</span><div><p>FINAL TRAINING RUN</p><h2>Guide the collector home</h2></div></div>
-        <div class="objective-row"><span id="objectiveCheck" class="objective-check"></span><span id="objectiveText">Illuminate collector for 70% of the route</span></div>
-        <div class="journey-status"><span>ROUTE</span><div class="journey-track"><i id="journeyProgress"></i></div><b id="journeyLabel">0%</b></div>
-        <div class="journey-status illumination-status"><span>LIGHT</span><div class="journey-track"><i id="illuminationProgress"></i></div><b id="illuminationLabel">0%</b></div>
+        <div class="mission-heading"><span class="mission-number">10</span><div><p>PHASE 10 · LEVEL 3</p><h2>Advanced water management</h2></div></div>
+        <div class="objective-row"><span class="water-signal" aria-hidden="true">!</span><span>Keep both collectors lit as rising water disables levers</span></div>
+      </aside>
+
+      <aside class="water-monitor" aria-label="Station water level">
+        <div class="water-monitor-heading"><span class="water-drop" aria-hidden="true">↓</span><div><p>LOWER STATION</p><h2>WATER LEVEL</h2></div><strong id="waterPercent">04%</strong></div>
+        <div class="water-countdown"><span id="waterCountdownLabel">NEXT WATER RISE</span><strong id="waterCountdown">5s</strong></div>
+        <div class="water-gauge" role="progressbar" aria-label="Lower station water level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="4"><div id="waterGaugeFill" class="water-gauge-fill"></div><span class="gauge-mark mark-one"></span><span class="gauge-mark mark-two"></span><span class="gauge-mark mark-three"></span></div>
+        <div class="water-gauge-labels"><span>SAFE</span><span>CONTROL LINE</span><span>CRITICAL</span></div>
+        <p id="waterWarning" class="water-warning" role="status" aria-live="polite">Water rises every 5 seconds. Mirror controls stay available with 1 / 2 and Q / E.</p>
+      </aside>
+
+      <aside class="crosswind-monitor" aria-label="Gale-force crosswind conditions">
+        <div class="crosswind-heading"><span class="wind-arrow" aria-hidden="true">↗</span><div><p>WIND ALERT</p><strong>GALE-FORCE</strong></div><b id="windReading">148%</b></div>
+        <div class="wind-gauge" role="progressbar" aria-label="Crosswind gust strength" aria-valuemin="0" aria-valuemax="180" aria-valuenow="148"><i id="windGaugeFill"></i></div>
+        <p>Gusts drive cables and mirrors harder. Use the +1.8s reticle and correct drift with Q / E.</p>
+        <div class="lane-targets" aria-label="Collector lane tracking">
+          <button id="laneSelect1" class="lane-target selected" type="button" aria-label="Select collector on lane 1, 28-second route" aria-pressed="true"><span>LANE 1 · 28s</span><strong id="laneLight1">NEEDS AIM</strong></button>
+          <button id="laneSelect2" class="lane-target" type="button" aria-label="Select collector on lane 2, 22-second route" aria-pressed="false"><span>LANE 2 · 22s</span><strong id="laneLight2">NEEDS AIM</strong></button>
+        </div>
+        <p id="beamStatus" class="beam-status">Adjust mirror 1 to restore sunlight.</p>
+      </aside>
+
+      <aside class="lever-console" aria-label="Lower control levers">
+        <div class="lever-console-title"><span>LOWER CONTROL LEVERS</span><span id="leverAvailability">3 / 3 ONLINE</span></div>
+        <div class="lever-row" data-flood-level="44"><div><strong>TRANSFER GATE</strong><small>LOW POSITION</small></div><button type="button" class="lever-button" aria-pressed="false">ENGAGE</button><span class="lever-state">READY</span></div>
+        <div class="lever-row" data-flood-level="62"><div><strong>CABLE BRAKE</strong><small>MID POSITION</small></div><button type="button" class="lever-button" aria-pressed="false">ENGAGE</button><span class="lever-state">READY</span></div>
+        <div class="lever-row" data-flood-level="80"><div><strong>DRAIN PUMP</strong><small>HIGH POSITION</small></div><button type="button" class="lever-button" aria-pressed="false">ENGAGE</button><span class="lever-state">READY</span></div>
       </aside>
 
       <div id="tutorial" class="tutorial">
-        <div class="tutorial-step"><span id="tutorialIcon" class="tutorial-icon">1</span><div><p id="tutorialTitle">Select cable sheave 1</p><span id="tutorialText">Press 1 or 2, then hold Q / E to track</span></div></div>
+        <div class="tutorial-step"><span id="tutorialIcon" class="tutorial-icon">1</span><div><p id="tutorialTitle">Predict collector movement</p><span id="tutorialText">Follow the +1.8s reticle; use Q / E to re-aim</span></div></div>
       </div>
 
       <div class="controls">
-        <div class="control-key"><span class="arrows">1 2</span><div><strong>SELECT</strong><small>Choose sheave</small></div></div>
+        <div class="control-key"><span class="arrows">1 2</span><div><strong>SELECT</strong><small>Switch lane</small></div></div>
         <div class="control-key"><span class="arrows">Q E</span><div><strong>ROTATE</strong><small>Aim heliostat</small></div></div>
       </div>
 
-      <div id="completeCard" class="complete-card" aria-live="polite">
-        <span class="complete-mark">✓</span><div><p>LEVEL 1 COMPLETE</p><h2>Level 2 unlocked</h2></div><button id="nextButton" type="button">CONTINUE</button>
-      </div>
-      <div id="destinationCard" class="complete-card retry-card" aria-live="polite">
-        <span class="retry-mark">!</span><div><p>DESTINATION REACHED</p><h2 id="retryMessage">Need 70% illumination</h2></div><button id="retryButton" type="button">RETRY ROUTE</button>
-      </div>
     </section>
   </main>
   <script src="main.js"></script>

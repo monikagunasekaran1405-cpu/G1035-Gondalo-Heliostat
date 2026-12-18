@@ -3,20 +3,41 @@ const tutorial = document.getElementById("tutorial");
 const tutorialIcon = document.getElementById("tutorialIcon");
 const tutorialTitle = document.getElementById("tutorialTitle");
 const tutorialText = document.getElementById("tutorialText");
-const objectiveCheck = document.getElementById("objectiveCheck");
-const objectiveText = document.getElementById("objectiveText");
-const completeCard = document.getElementById("completeCard");
-const destinationCard = document.getElementById("destinationCard");
-const retryMessage = document.getElementById("retryMessage");
-const journeyProgress = document.getElementById("journeyProgress");
-const journeyLabel = document.getElementById("journeyLabel");
-const illuminationProgress = document.getElementById("illuminationProgress");
-const illuminationLabel = document.getElementById("illuminationLabel");
-const routeDuration = 49000;
-const routeStartX = 180;
-const routeEndX = 1450;
-const requiredIllumination = 70;
+const waterBody = document.getElementById("stationWater");
+const waterline = document.getElementById("stationWaterline");
+const waterPercentLabel = document.getElementById("waterPercent");
+const waterCountdown = document.getElementById("waterCountdown");
+const waterGauge = document.querySelector(".water-gauge");
+const waterGaugeFill = document.getElementById("waterGaugeFill");
+const waterWarning = document.getElementById("waterWarning");
+const waterCountdownLabel = document.getElementById("waterCountdownLabel");
+const leverAvailability = document.getElementById("leverAvailability");
+const windReading = document.getElementById("windReading");
+const beamStatus = document.getElementById("beamStatus");
+const windGauge = document.querySelector(".wind-gauge");
+const windGaugeFill = document.getElementById("windGaugeFill");
+const laneStatusLabels = [document.getElementById("laneLight1"), document.getElementById("laneLight2")];
+const laneButtons = [document.getElementById("laneSelect1"), document.getElementById("laneSelect2")];
+const cablePaths = [
+  { element: document.getElementById("cableRear1"), startY: 381, middleY: 483, endY: 585 },
+  { element: document.getElementById("cableRear2"), startY: 411, middleY: 513, endY: 615 },
+  { element: document.getElementById("cableFront1"), startY: 323, middleY: 425, endY: 527 },
+  { element: document.getElementById("cableFront2"), startY: 353, middleY: 455, endY: 557 }
+];
 
+const waterRiseInterval = 5000;
+const waterRiseStep = 10;
+const routeStartX = 100;
+const routeEndX = 1500;
+const lookAheadMs = 1800;
+const stationFloor = 880;
+const initialWaterPercent = 4;
+const controlLevers = Array.from(document.querySelectorAll(".lever-row"));
+const predictionMarkers = [document.getElementById("prediction1"), document.getElementById("prediction2")];
+const lanes = [
+  { collector, baseY: 330, scale: 1, targetOffsetY: 28, routeDuration: 28000, phaseOffset: 0, swayOffset: 0, x: routeStartX, y: 330 + routeStartX * 0.117 },
+  { collector: document.getElementById("collector2"), baseY: 388, scale: 0.8, targetOffsetY: 22.4, routeDuration: 22000, phaseOffset: 5500, swayOffset: 1.3, x: routeStartX + (routeEndX - routeStartX) * 0.25, y: 388 + (routeStartX + (routeEndX - routeStartX) * 0.25) * 0.117 }
+];
 const mirrors = [
   {
     mount: document.getElementById("mirrorMount"),
@@ -25,6 +46,8 @@ const mirrors = [
     glow: document.getElementById("beamGlow"),
     sunRay: document.getElementById("sunRay1"),
     sunGlow: document.getElementById("sunRayGlow1"),
+    homeX: 650,
+    homeY: 680,
     x: 650,
     y: 680,
     angle: 150,
@@ -37,34 +60,35 @@ const mirrors = [
     glow: document.getElementById("beamGlow2"),
     sunRay: document.getElementById("sunRay2"),
     sunGlow: document.getElementById("sunRayGlow2"),
+    homeX: 980,
+    homeY: 680,
     x: 980,
     y: 680,
     angle: -150,
     adjusted: false
   }
 ];
-
-let selectedIndex = 0;
-let completed = false;
-let destinationReached = false;
-let routeElapsed = 0;
-let illuminatedTime = 0;
-let previousFrameTime = null;
-let targetX = routeStartX;
-let targetY = 330 + targetX * 0.117;
-const sun = { x: 1360, y: 155 };
-
 const sheaves = [
   { element: document.getElementById("sheave1"), spokes: document.getElementById("sheaveSpokes1"), rotation: 0 },
   { element: document.getElementById("sheave2"), spokes: document.getElementById("sheaveSpokes2"), rotation: 0 }
 ];
+
+let selectedIndex = 0;
+let elapsed = 0;
+let waterCycleElapsed = 0;
+let waterLevel = initialWaterPercent;
+let waterDirection = 1;
+let previousFrameTime = null;
+let warningKey = "";
+const sun = { x: 1360, y: 155 };
+
 function normalizeMirrorAngle(value) {
   return ((value % 180) + 180) % 180;
 }
 
-function getReflectionAngle(mirror, destinationX = targetX, destinationY = targetY - 28) {
+function getReflectionAngle(mirror, lane) {
   const incoming = Math.atan2(sun.y - (mirror.y - 4), sun.x - mirror.x);
-  const outgoing = Math.atan2(destinationY - (mirror.y - 4), destinationX - mirror.x);
+  const outgoing = Math.atan2(lane.y - lane.targetOffsetY - (mirror.y - 4), lane.x - mirror.x);
   return normalizeMirrorAngle((incoming + outgoing) * 90 / Math.PI + 90);
 }
 
@@ -76,25 +100,44 @@ function setMirror(index) {
 }
 
 function selectMirror(index) {
-  if (completed || destinationReached) return;
   selectedIndex = index;
-  mirrors.forEach((mirror, i) => {
-    mirror.mount.classList.toggle("selected", i === index);
+  mirrors.forEach((mirror, mirrorIndex) => {
+    mirror.mount.classList.toggle("selected", mirrorIndex === index);
   });
-  sheaves.forEach((sheave, i) => {
-    sheave.element.classList.toggle("selected", i === index);
+  sheaves.forEach((sheave, sheaveIndex) => {
+    sheave.element.classList.toggle("selected", sheaveIndex === index);
+  });
+  lanes.forEach((lane, laneIndex) => {
+    lane.collector.classList.toggle("selected-lane", laneIndex === index);
+    laneButtons[laneIndex].classList.toggle("selected", laneIndex === index);
+    laneButtons[laneIndex].setAttribute("aria-pressed", String(laneIndex === index));
   });
   tutorialIcon.textContent = String(index + 1);
-  tutorialTitle.textContent = `Operate sheave ${index + 1}`;
-  tutorialText.textContent = "Use Q / E to turn the cable wheel";
+  tutorialTitle.textContent = `Track fast lane ${index + 1}`;
+  tutorialText.textContent = "Use the +1.8s reticle; correct gust drift with Q / E";
 }
 
-mirrors.forEach((mirror, index) => {
-  mirror.mount.addEventListener("pointerdown", event => {
-    if (completed || destinationReached) return;
-    selectMirror(index);
-  });
+function getGustStrength(time) {
+  return 1.15 + (0.65 * (0.5 + 0.5 * Math.sin(time * 0.00115)));
+}
 
+function getLanePosition(lane, time, gustStrength = getGustStrength(time)) {
+  const laneTime = (time + lane.phaseOffset) % (lane.routeDuration * 2);
+  const lanePhase = laneTime / lane.routeDuration;
+  const routeFraction = lanePhase <= 1 ? lanePhase : 2 - lanePhase;
+  const routeX = routeStartX + (routeEndX - routeStartX) * routeFraction;
+  return {
+    x: routeX + Math.sin(time * 0.0024 + lane.swayOffset) * 23 * gustStrength,
+    y: lane.baseY + routeX * 0.117 + Math.sin(time * 0.003 + 0.6 + lane.swayOffset) * 16 * gustStrength
+  };
+}
+
+laneButtons.forEach((button, index) => {
+  button.addEventListener("click", () => selectMirror(index));
+});
+
+mirrors.forEach((mirror, index) => {
+  mirror.mount.addEventListener("pointerdown", () => selectMirror(index));
   mirror.mount.addEventListener("keydown", event => {
     if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
@@ -103,14 +146,19 @@ mirrors.forEach((mirror, index) => {
   });
 });
 
+sheaves.forEach((sheave, index) => {
+  sheave.element.addEventListener("click", () => selectMirror(index));
+  sheave.element.addEventListener("keydown", event => {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      selectMirror(index);
+    }
+  });
+});
+
 window.addEventListener("keydown", event => {
-  if (completed || destinationReached) return;
-  if (event.key === "1") {
-    selectMirror(0);
-    return;
-  }
-  if (event.key === "2") {
-    selectMirror(1);
+  if (event.key === "1" || event.key === "2") {
+    selectMirror(Number(event.key) - 1);
     return;
   }
   if (!["ArrowLeft", "ArrowRight", "q", "Q", "e", "E"].includes(event.key)) return;
@@ -125,27 +173,29 @@ window.addEventListener("keydown", event => {
   setMirror(selectedIndex);
 });
 
-sheaves.forEach((sheave, index) => {
-  sheave.element.addEventListener("click", () => selectMirror(index));
-  sheave.element.addEventListener("keydown", event => {
-    if (event.key === "Enter" || event.key === " ") {
-      event.preventDefault();
-      selectMirror(index);
-    }
+controlLevers.forEach(row => {
+  const button = row.querySelector(".lever-button");
+  button.addEventListener("click", () => {
+    const engaged = button.getAttribute("aria-pressed") !== "true";
+    button.setAttribute("aria-pressed", String(engaged));
+    button.textContent = engaged ? "RELEASE" : "ENGAGE";
+    row.querySelector(".lever-state").textContent = engaged ? "ENGAGED" : "READY";
+    row.classList.toggle("engaged", engaged);
   });
 });
 
-function setBeam(mirror) {
-  const dx = targetX - mirror.x;
-  const targetPointY = targetY - 28;
+function setBeam(mirror, lane) {
+  const targetPointY = lane.y - lane.targetOffsetY;
+  const dx = lane.x - mirror.x;
   const dy = targetPointY - (mirror.y - 4);
-  const requiredAngle = getReflectionAngle(mirror, targetX, targetPointY);
+  const requiredAngle = getReflectionAngle(mirror, lane);
   const angleError = Math.abs(((requiredAngle - mirror.angle + 90) % 180 + 180) % 180 - 90);
-  const sunX = sun.x - mirror.x;
+  const active = angleError < 4 && Math.hypot(dx, dy) < 1100 && sun.x > mirror.x && mirror.adjusted;
+
   [mirror.beam, mirror.glow].forEach(line => {
     line.setAttribute("x1", mirror.x);
     line.setAttribute("y1", mirror.y - 4);
-    line.setAttribute("x2", targetX);
+    line.setAttribute("x2", lane.x);
     line.setAttribute("y2", targetPointY);
   });
   [mirror.sunRay, mirror.sunGlow].forEach(line => {
@@ -154,10 +204,6 @@ function setBeam(mirror) {
     line.setAttribute("x2", mirror.x);
     line.setAttribute("y2", mirror.y - 4);
   });
-
-  const aligned = angleError < 4;
-  const inRange = Math.hypot(dx, dy) < 1100 && sunX > 0;
-  const active = aligned && inRange && mirror.adjusted;
   mirror.beam.classList.toggle("active", active);
   mirror.glow.classList.toggle("active", active);
   mirror.sunRay.classList.toggle("active", active);
@@ -165,103 +211,157 @@ function setBeam(mirror) {
   return active;
 }
 
-function completeLevel() {
-  completed = true;
-  destinationReached = true;
-  objectiveCheck.classList.add("done");
-  objectiveText.textContent = `Illumination target met · ${requiredIllumination}%`;
-  document.getElementById("level1Dot").classList.remove("active");
-  document.getElementById("level1Dot").classList.add("complete");
-  document.getElementById("level1Dot").setAttribute("aria-label", "Level 1 complete");
-  document.getElementById("level2Dot").classList.remove("locked");
-  document.getElementById("level2Dot").classList.add("unlocked");
-  document.getElementById("level2Dot").setAttribute("aria-label", "Level 2 unlocked");
-  mirrors.forEach(mirror => mirror.mount.classList.remove("selected"));
-  sheaves.forEach(sheave => sheave.element.classList.remove("selected"));
-  tutorialIcon.textContent = "✓";
-  tutorialTitle.textContent = "Collector reached its destination";
-  tutorialText.textContent = "Level 2 is now unlocked";
-  setTimeout(() => {
-    tutorial.classList.add("hidden");
-    completeCard.classList.add("visible");
-  }, 650);
-}
+function updateWater(time) {
+  const surfaceY = stationFloor - waterLevel * 2.2;
+  const wave = Math.sin(time * 0.002) * 5;
+  const surfacePath = `M1068 ${surfaceY} Q1185 ${surfaceY - 8 + wave} 1303 ${surfaceY} T1538 ${surfaceY}`;
+  waterBody.setAttribute("d", `${surfacePath} V890 H1068Z`);
+  waterline.setAttribute("d", surfacePath);
+  waterPercentLabel.textContent = `${String(Math.floor(waterLevel)).padStart(2, "0")}%`;
+  waterGaugeFill.style.width = `${waterLevel}%`;
+  waterGauge.setAttribute("aria-valuenow", String(Math.floor(waterLevel)));
+  waterCountdownLabel.textContent = waterDirection > 0 ? "NEXT WATER RISE" : "NEXT WATER DROP";
+  waterCountdown.textContent = `${Math.ceil((waterRiseInterval - waterCycleElapsed) / 1000)}s`;
 
-function finishRoute() {
-  destinationReached = true;
-  if (illuminatedTime / routeDuration * 100 >= requiredIllumination) {
-    completeLevel();
-    return;
+  let stage = 0;
+  let message = waterDirection > 0
+    ? "Water rises every 5 seconds. Mirror controls stay available with 1 / 2 and Q / E."
+    : "Water is receding. All lower controls are clear; use 1 / 2 and Q / E to keep tracking.";
+  if (waterDirection > 0) {
+    if (waterLevel >= 80) {
+      stage = 3;
+      message = "CRITICAL: All lower levers are submerged. Mirror controls remain available.";
+    } else if (waterLevel >= 74) {
+      stage = 3;
+      message = "CRITICAL: Drain pump will submerge at 80%. Mirror controls remain available.";
+    } else if (waterLevel >= 62) {
+      stage = 2;
+      message = "CAUTION: Transfer gate and cable brake are submerged. Drain pump remains online.";
+    } else if (waterLevel >= 54) {
+      stage = 2;
+      message = "CAUTION: Transfer gate is submerged. Cable brake floods at 62%.";
+    } else if (waterLevel >= 44) {
+      stage = 1;
+      message = "WARNING: Transfer gate is submerged. Mirror controls remain available.";
+    } else if (waterLevel >= 24) {
+      stage = 1;
+      message = "WARNING: Water rising toward the lower levers. Transfer gate floods at 44%.";
+    }
+  } else if (waterLevel >= 80) {
+    stage = 3;
+    message = "CRITICAL: Water is receding. Lower levers return as each flood line clears.";
+  } else if (waterLevel >= 74) {
+    stage = 3;
+    message = "Water is receding. Drain pump is clear; cable brake and gate remain flooded.";
+  } else if (waterLevel >= 62) {
+    stage = 2;
+    message = "Water is receding. Drain pump is clear; cable brake and gate remain flooded.";
+  } else if (waterLevel >= 54) {
+    stage = 2;
+    message = "Cable brake is back online. Transfer gate remains submerged.";
+  } else if (waterLevel >= 44) {
+    stage = 1;
+    message = "Cable brake and drain pump are online. Transfer gate remains submerged.";
   }
-  const illuminationPercent = Math.floor(illuminatedTime / routeDuration * 100);
-  retryMessage.textContent = `${illuminationPercent}% illuminated · need ${requiredIllumination}%`;
-  destinationCard.classList.add("visible");
-  objectiveText.textContent = `Illumination target missed · ${illuminationPercent}%`;
-  tutorialTitle.textContent = "Collector reached its destination";
-  tutorialText.textContent = "Retry and keep both beams on the collector";
+
+  const nextWarningKey = `${waterDirection}:${stage}`;
+  if (nextWarningKey !== warningKey || waterWarning.textContent !== message) {
+    waterWarning.textContent = message;
+    waterWarning.className = `water-warning stage-${stage}`;
+    warningKey = nextWarningKey;
+  }
+
+  let availableCount = 0;
+  controlLevers.forEach(row => {
+    const button = row.querySelector(".lever-button");
+    const state = row.querySelector(".lever-state");
+    const submerged = waterLevel >= Number(row.dataset.floodLevel);
+    button.disabled = submerged;
+    row.classList.toggle("submerged", submerged);
+    if (submerged) {
+      button.textContent = "FLOODED";
+      button.setAttribute("aria-pressed", "false");
+      row.classList.remove("engaged");
+      state.textContent = "SUBMERGED";
+    } else {
+      availableCount += 1;
+      const engaged = button.getAttribute("aria-pressed") === "true";
+      button.textContent = engaged ? "RELEASE" : "ENGAGE";
+      state.textContent = engaged ? "ENGAGED" : "READY";
+    }
+  });
+  leverAvailability.textContent = `${availableCount} / ${controlLevers.length} ONLINE`;
 }
 
 function animate(time) {
   const delta = previousFrameTime === null ? 0 : Math.min(time - previousFrameTime, 100);
   previousFrameTime = time;
-  if (!destinationReached) {
-    routeElapsed = Math.min(routeDuration, routeElapsed + delta);
-    const routeFraction = routeElapsed / routeDuration;
-    targetX = routeStartX + (routeEndX - routeStartX) * routeFraction;
-    targetY = 330 + targetX * 0.117;
+  elapsed += delta;
+  waterCycleElapsed += delta;
+  if (waterCycleElapsed >= waterRiseInterval) {
+    waterCycleElapsed -= waterRiseInterval;
+    waterLevel += waterDirection * waterRiseStep;
+    if (waterLevel >= 100) {
+      waterLevel = 100;
+      waterDirection = -1;
+    } else if (waterLevel <= initialWaterPercent) {
+      waterLevel = initialWaterPercent;
+      waterDirection = 1;
+    }
   }
-  collector.setAttribute("transform", `translate(${targetX} ${targetY})`);
 
-  const aligned1 = setBeam(mirrors[0]);
-  const aligned2 = setBeam(mirrors[1]);
-
-  if (!destinationReached) {
-    if (aligned1 && aligned2) illuminatedTime = Math.min(routeDuration, illuminatedTime + delta);
-    const routePercent = Math.floor(routeElapsed / routeDuration * 100);
-    const illuminationPercent = Math.floor(illuminatedTime / routeDuration * 100);
-    journeyProgress.style.width = `${routePercent}%`;
-    journeyLabel.textContent = `${routePercent}%`;
-    illuminationProgress.style.width = `${Math.min(100, illuminationPercent / requiredIllumination * 100)}%`;
-    illuminationLabel.textContent = `${illuminationPercent}%`;
-    const allSheavesAdjusted = mirrors.every(mirror => mirror.adjusted);
-    objectiveText.textContent = `${allSheavesAdjusted ? "Collector illumination" : "Operate both sheaves"} · ${illuminationPercent}% / ${requiredIllumination}%`;
-    if (routeElapsed >= routeDuration) finishRoute();
+  const gustStrength = getGustStrength(elapsed);
+  const cableSway = Math.sin(elapsed * 0.002) * 22 * gustStrength;
+  lanes.forEach((lane, index) => {
+    const position = getLanePosition(lane, elapsed, gustStrength);
+    lane.x = position.x;
+    lane.y = position.y;
+    lane.collector.setAttribute("transform", `translate(${lane.x} ${lane.y}) scale(${lane.scale})`);
+    const lookAheadTime = elapsed + lookAheadMs;
+    const predictedPosition = getLanePosition(lane, lookAheadTime);
+    predictionMarkers[index].setAttribute("transform", `translate(${predictedPosition.x} ${predictedPosition.y - lane.targetOffsetY}) scale(${lane.scale})`);
+  });
+  cablePaths.forEach(cable => {
+    cable.element.setAttribute("d", `M-80 ${cable.startY} Q800 ${cable.middleY + cableSway} 1680 ${cable.endY}`);
+  });
+  mirrors.forEach((mirror, index) => {
+    const phaseOffset = index * 1.15;
+    mirror.x = mirror.homeX + Math.sin(elapsed * 0.0022 + phaseOffset) * 17 * gustStrength;
+    mirror.y = mirror.homeY + Math.cos(elapsed * 0.0026 + phaseOffset) * 12 * gustStrength;
+    setMirror(index);
+  });
+  const alignedLanes = lanes.map((lane, index) => setBeam(mirrors[index], lane));
+  alignedLanes.forEach((aligned, index) => {
+    laneStatusLabels[index].textContent = aligned ? "ILLUMINATED" : "NEEDS AIM";
+    laneButtons[index].classList.toggle("lit", aligned);
+  });
+  const bothAligned = alignedLanes.every(Boolean);
+  beamStatus.classList.toggle("aligned", bothAligned);
+  let alignmentMessage;
+  if (bothAligned) {
+    alignmentMessage = "Both collectors illuminated. Keep switching to correct sway.";
+  } else if (alignedLanes[0]) {
+    alignmentMessage = "Lane 1 lit. Switch to lane 2 and adjust its mirror.";
+  } else if (alignedLanes[1]) {
+    alignmentMessage = "Lane 2 lit. Switch to lane 1 and adjust its mirror.";
+  } else {
+    alignmentMessage = `Lane ${selectedIndex + 1} is off. Re-aim its mirror.`;
   }
+  if (beamStatus.textContent !== alignmentMessage) beamStatus.textContent = alignmentMessage;
+  updateWater(time);
+  const windPercent = Math.round(gustStrength * 100);
+  windReading.textContent = `${windPercent}%`;
+  windGaugeFill.style.width = `${windPercent / 180 * 100}%`;
+  windGauge.setAttribute("aria-valuenow", String(windPercent));
 
   const phase = time * 0.018;
-  document.getElementById("gondola1").setAttribute("transform", `translate(${230 + ((phase * 12) % 1180)} ${405 - ((230 + ((phase * 12) % 1180)) - 230) * 0.127})`);
-  document.getElementById("gondola2").setAttribute("transform", `translate(${1390 - ((phase * 8) % 1160)} ${555 - (1390 - ((phase * 8) % 1160) - 230) * 0.127})`);
+  const gondola1X = 230 + ((phase * 12) % 1180);
+  const gondola2X = 1390 - ((phase * 8) % 1160);
+  document.getElementById("gondola1").setAttribute("transform", `translate(${gondola1X} ${405 - (gondola1X - 230) * 0.127 + cableSway * 0.45})`);
+  document.getElementById("gondola2").setAttribute("transform", `translate(${gondola2X} ${555 - (gondola2X - 230) * 0.127 + cableSway * 0.45})`);
 
   requestAnimationFrame(animate);
 }
-
-document.getElementById("nextButton").addEventListener("click", () => {
-  completeCard.classList.remove("visible");
-});
-
-document.getElementById("retryButton").addEventListener("click", () => {
-  destinationCard.classList.remove("visible");
-  destinationReached = false;
-  routeElapsed = 0;
-  illuminatedTime = 0;
-  targetX = routeStartX;
-  targetY = 330 + targetX * 0.117;
-  journeyProgress.style.width = "0%";
-  journeyLabel.textContent = "0%";
-  illuminationProgress.style.width = "0%";
-  illuminationLabel.textContent = "0%";
-  objectiveCheck.classList.remove("done");
-  mirrors.forEach((mirror, index) => {
-    mirror.adjusted = false;
-    mirror.angle = getReflectionAngle(mirror, routeStartX, 330 + routeStartX * 0.117 - 28) + 10;
-    setMirror(index);
-  });
-  sheaves.forEach(sheave => {
-    sheave.rotation = 0;
-    sheave.spokes.removeAttribute("transform");
-  });
-  selectMirror(0);
-});
 
 document.getElementById("soundButton").addEventListener("click", event => {
   event.currentTarget.classList.toggle("muted");
@@ -269,7 +369,7 @@ document.getElementById("soundButton").addEventListener("click", event => {
 
 selectMirror(0);
 mirrors.forEach((mirror, index) => {
-  mirror.angle = getReflectionAngle(mirror, routeStartX, 330 + routeStartX * 0.117 - 28) + 10;
+  mirror.angle = getReflectionAngle(mirror, lanes[index]) + 10;
   setMirror(index);
 });
 requestAnimationFrame(animate);
