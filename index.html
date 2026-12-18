@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gondola Heliostat - Level 1 Completion</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="game-shell">
+    <header class="hud">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></div>
+        <div><p>HELIO TRAINING</p><h1>GONDOLA RANGE</h1></div>
+      </div>
+      <div class="level-progress" aria-label="Level progress">
+        <span id="level1Dot" class="level-dot active" aria-label="Level 1 in progress">1</span><span class="progress-line"></span>
+        <span id="level2Dot" class="level-dot locked" aria-label="Level 2 locked">2</span><span class="progress-line"></span><span class="level-dot locked" aria-label="Level 3 locked">3</span>
+      </div>
+      <button id="soundButton" class="icon-button" type="button" aria-label="Toggle sound">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4zm12.5-1.5a7 7 0 010 9M19 5a10 10 0 010 14"/></svg>
+      </button>
+    </header>
+
+    <section class="scene-wrap" aria-label="Level 1 training scene">
+      <svg id="scene" viewBox="0 0 1600 900" role="img" aria-label="Mountain aerial tramway with heliostat mirror mounts">
+        <defs>
+          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#78a6c2"/><stop offset=".58" stop-color="#b9d1dc"/><stop offset="1" stop-color="#eef1eb"/>
+          </linearGradient>
+          <linearGradient id="snow" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#edf2ee"/><stop offset="1" stop-color="#aabcc0"/>
+          </linearGradient>
+          <linearGradient id="mountain" x1=".2" y1="0" x2=".8" y2="1">
+            <stop offset="0" stop-color="#94abb2"/><stop offset=".7" stop-color="#657b80"/><stop offset="1" stop-color="#455a5e"/>
+          </linearGradient>
+          <linearGradient id="mirror" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#dff8ff"/><stop offset=".45" stop-color="#7aa5b2"/><stop offset=".52" stop-color="#effeff"/><stop offset="1" stop-color="#668892"/>
+          </linearGradient>
+          <radialGradient id="sunGlow">
+            <stop offset="0" stop-color="#fffbd1" stop-opacity="1"/><stop offset=".25" stop-color="#fff6a6" stop-opacity=".9"/><stop offset="1" stop-color="#ffd56d" stop-opacity="0"/>
+          </radialGradient>
+          <filter id="softBlur"><feGaussianBlur stdDeviation="7"/></filter>
+        </defs>
+
+        <rect width="1600" height="900" fill="url(#sky)"/>
+        <circle cx="1360" cy="155" r="145" fill="url(#sunGlow)" class="sun-glow"/>
+        <circle cx="1360" cy="155" r="44" fill="#fffbe0" opacity=".95"/><circle cx="1360" cy="155" r="31" fill="#fff5a6"/>
+
+        <g class="clouds">
+          <g opacity=".62" transform="translate(180 150)">
+            <ellipse cx="0" cy="20" rx="90" ry="18" fill="#fff"/><ellipse cx="-55" cy="17" rx="42" ry="25" fill="#fff"/><ellipse cx="38" cy="8" rx="54" ry="32" fill="#fff"/>
+          </g>
+          <g opacity=".48" transform="translate(1030 290)">
+            <ellipse cx="0" cy="20" rx="100" ry="16" fill="#fff"/><ellipse cx="55" cy="10" rx="48" ry="25" fill="#fff"/>
+          </g>
+        </g>
+
+        <g class="mountains">
+          <path d="M0 510L210 365L370 470L590 275L770 470L940 310L1120 465L1300 300L1600 480V900H0Z" fill="#7190a0" opacity=".72"/>
+          <path d="M590 275l70 77-43-7-29 58-42-20-44 51Z" fill="#d9e3e3" opacity=".9"/>
+          <path d="M1300 300l75 82-57-12-34 65-48-31Z" fill="#e7ece7" opacity=".9"/>
+          <path d="M940 310l88 83-52-10-34 56-44-23Z" fill="#dde7e7" opacity=".8"/>
+          <path d="M0 570L245 430L430 535L680 350L920 545L1140 390L1390 535L1600 410V900H0Z" fill="url(#mountain)"/>
+          <path d="M680 350l98 92-63-12-38 68-57-33Z" fill="#eaf0ec"/>
+          <path d="M1140 390l112 102-72-18-48 62-54-36Z" fill="#edf2ed"/>
+          <path d="M245 430l78 53-58-5-26 42-54-39Z" fill="#edf2ed"/>
+          <path d="M0 610C240 560 410 650 615 590C820 530 1050 650 1270 580C1410 535 1510 560 1600 520V900H0Z" fill="url(#snow)" opacity=".94"/>
+          <path d="M0 700C260 620 480 730 720 650C960 570 1190 700 1600 610V900H0Z" fill="#83999b" opacity=".45"/>
+        </g>
+
+        <g class="tram-lines">
+          <path d="M-20 358L1620 548" class="cable rear"/><path d="M-20 388L1620 578" class="cable rear"/>
+          <path d="M-20 330L1620 520" class="cable foreground"/><path d="M-20 360L1620 550" class="cable foreground"/>
+        </g>
+
+        <g class="towers">
+          <g transform="translate(260 385)"><line x1="0" y1="-68" x2="0" y2="235" class="tower-leg"/><line x1="-42" y1="-30" x2="42" y2="-30" class="tower-arm"/><circle cx="-42" cy="-30" r="7" class="tower-wheel"/><circle cx="42" cy="-30" r="7" class="tower-wheel"/></g>
+          <g transform="translate(790 440)"><line x1="0" y1="-68" x2="0" y2="230" class="tower-leg"/><line x1="-42" y1="-30" x2="42" y2="-30" class="tower-arm"/><circle cx="-42" cy="-30" r="7" class="tower-wheel"/><circle cx="42" cy="-30" r="7" class="tower-wheel"/></g>
+          <g transform="translate(1320 492)"><line x1="0" y1="-68" x2="0" y2="230" class="tower-leg"/><line x1="-42" y1="-30" x2="42" y2="-30" class="tower-arm"/><circle cx="-42" cy="-30" r="7" class="tower-wheel"/><circle cx="42" cy="-30" r="7" class="tower-wheel"/></g>
+        </g>
+
+        <g id="gondola1" class="gondola">
+          <line x1="0" y1="-10" x2="0" y2="-38" class="gondola-hanger"/>
+          <rect x="-42" y="-18" width="84" height="58" rx="9" class="gondola-body"/><rect x="-31" y="-8" width="62" height="31" rx="4" class="gondola-window"/><line x1="-31" y1="23" x2="31" y2="23" class="gondola-detail"/>
+        </g>
+        <g id="gondola2" class="gondola gondola-small">
+          <line x1="0" y1="-10" x2="0" y2="-38" class="gondola-hanger"/>
+          <rect x="-34" y="-18" width="68" height="48" rx="8" class="gondola-body"/><rect x="-25" y="-8" width="50" height="26" rx="4" class="gondola-window"/>
+        </g>
+
+        <g id="collector" class="collector" transform="translate(285 690)">
+          <ellipse cx="0" cy="66" rx="92" ry="14" fill="#263a3d" opacity=".28"/><line x1="0" y1="55" x2="0" y2="-25" class="collector-post"/>
+          <circle cx="0" cy="-28" r="50" fill="#455d62" stroke="#d9e3df" stroke-width="6"/><circle cx="0" cy="-28" r="35" fill="#26393d" stroke="#81aeb6" stroke-width="4"/>
+          <circle cx="0" cy="-28" r="15" fill="#bde8e7" opacity=".45"/>
+          <g class="collector-rim"><path d="M-46-28H46M0-74V18M-32-60L32-2M32-60L-32-2"/></g>
+          <rect x="-78" y="46" width="156" height="14" rx="7" fill="#26383b"/>
+        </g>
+
+        <g id="beamGroup">
+          <line id="sunRayGlow1" class="beam-glow sun-ray" x1="0" y1="0" x2="0" y2="0"/>
+          <line id="sunRay1" class="sun-ray-core" x1="0" y1="0" x2="0" y2="0"/>
+          <line id="beamGlow" x1="0" y1="0" x2="0" y2="0" class="beam-glow"/>
+          <line id="beam" x1="0" y1="0" x2="0" y2="0" class="beam"/>
+          <line id="sunRayGlow2" class="beam-glow sun-ray" x1="0" y1="0" x2="0" y2="0"/>
+          <line id="sunRay2" class="sun-ray-core" x1="0" y1="0" x2="0" y2="0"/>
+          <line id="beamGlow2" x1="0" y1="0" x2="0" y2="0" class="beam-glow"/>
+          <line id="beam2" x1="0" y1="0" x2="0" y2="0" class="beam"/>
+        </g>
+
+        <g id="sheave1" class="sheave" tabindex="0" role="button" aria-label="Cable sheave 1. Press Q or E to rotate." transform="translate(650 770)">
+          <circle r="54" class="sheave-rim"/><circle r="40" class="sheave-groove"/>
+          <g id="sheaveSpokes1" class="sheave-spokes"><line x1="-38" y1="0" x2="38" y2="0"/><line x1="0" y1="-38" x2="0" y2="38"/><line x1="-27" y1="-27" x2="27" y2="27"/><line x1="27" y1="-27" x2="-27" y2="27"/></g>
+          <circle r="9" class="sheave-hub"/><circle r="64" class="sheave-hit"/>
+        </g>
+        <g id="sheave2" class="sheave" tabindex="0" role="button" aria-label="Cable sheave 2. Press Q or E to rotate." transform="translate(980 770)">
+          <circle r="54" class="sheave-rim"/><circle r="40" class="sheave-groove"/>
+          <g id="sheaveSpokes2" class="sheave-spokes"><line x1="-38" y1="0" x2="38" y2="0"/><line x1="0" y1="-38" x2="0" y2="38"/><line x1="-27" y1="-27" x2="27" y2="27"/><line x1="27" y1="-27" x2="-27" y2="27"/></g>
+          <circle r="9" class="sheave-hub"/><circle r="64" class="sheave-hit"/>
+        </g>
+
+        <g id="mirrorMount" class="mirror-mount selected" tabindex="0" role="button" aria-label="Sun mirror mount 1. Click to select its sheave; use Q and E to aim." transform="translate(650 680)">
+          <ellipse cx="0" cy="66" rx="96" ry="13" fill="#263a3d" opacity=".25"/><line x1="0" y1="58" x2="0" y2="18" class="mount-leg"/>
+          <path d="M-38 58L38 58L25 78H-25Z" fill="#26383b"/>
+          <g id="mirrorPanel" transform="rotate(8)">
+            <ellipse cx="0" cy="0" rx="79" ry="27" fill="#2b484d" opacity=".22" transform="translate(0 10)"/>
+            <ellipse cx="0" cy="0" rx="76" ry="24" fill="url(#mirror)" stroke="#d6e8e8" stroke-width="5"/>
+            <ellipse cx="0" cy="0" rx="61" ry="17" fill="none" stroke="#759da5" stroke-width="2"/>
+            <path d="M-25-17C-7-5 8 8 30 17" fill="none" stroke="#fff" stroke-width="5" opacity=".55"/>
+          </g>
+          <circle cx="0" cy="16" r="11" fill="#d8e5e1" stroke="#43595c" stroke-width="5"/>
+          <g class="selection-ring"><ellipse cx="0" cy="0" rx="92" ry="40"/><path d="M-92 0h18M74 0h18M0-40v18M0 22v18"/></g>
+        </g>
+        <g id="mirrorMount2" class="mirror-mount" tabindex="0" role="button" aria-label="Sun mirror mount 2. Click to select its sheave; use Q and E to aim." transform="translate(980 680)">
+          <ellipse cx="0" cy="66" rx="96" ry="13" fill="#263a3d" opacity=".25"/><line x1="0" y1="58" x2="0" y2="18" class="mount-leg"/>
+          <path d="M-38 58L38 58L25 78H-25Z" fill="#26383b"/>
+          <g id="mirrorPanel2" transform="rotate(-150)">
+            <ellipse cx="0" cy="0" rx="79" ry="27" fill="#2b484d" opacity=".22" transform="translate(0 10)"/>
+            <ellipse cx="0" cy="0" rx="76" ry="24" fill="url(#mirror)" stroke="#d6e8e8" stroke-width="5"/>
+            <ellipse cx="0" cy="0" rx="61" ry="17" fill="none" stroke="#759da5" stroke-width="2"/>
+            <path d="M-25-17C-7-5 8 8 30 17" fill="none" stroke="#fff" stroke-width="5" opacity=".55"/>
+          </g>
+          <circle cx="0" cy="16" r="11" fill="#d8e5e1" stroke="#43595c" stroke-width="5"/>
+          <g class="selection-ring"><ellipse cx="0" cy="0" rx="92" ry="40"/><path d="M-92 0h18M74 0h18M0-40v18M0 22v18"/></g>
+        </g>
+
+        <g class="snow-poles">
+          <g transform="translate(115 720)"><line x1="0" y1="0" x2="0" y2="-75"/><path d="M-10-75H12L18-65H-14Z"/></g>
+          <g transform="translate(520 620)"><line x1="0" y1="0" x2="0" y2="-60"/><path d="M-8-60H10L15-51H-12Z"/></g>
+          <g transform="translate(1420 650)"><line x1="0" y1="0" x2="0" y2="-68"/><path d="M-9-68H11L16-58H-13Z"/></g>
+        </g>
+      </svg>
+
+      <aside class="mission-card">
+        <div class="mission-heading"><span class="mission-number">01</span><div><p>FINAL TRAINING RUN</p><h2>Guide the collector home</h2></div></div>
+        <div class="objective-row"><span id="objectiveCheck" class="objective-check"></span><span id="objectiveText">Illuminate collector for 70% of the route</span></div>
+        <div class="journey-status"><span>ROUTE</span><div class="journey-track"><i id="journeyProgress"></i></div><b id="journeyLabel">0%</b></div>
+        <div class="journey-status illumination-status"><span>LIGHT</span><div class="journey-track"><i id="illuminationProgress"></i></div><b id="illuminationLabel">0%</b></div>
+      </aside>
+
+      <div id="tutorial" class="tutorial">
+        <div class="tutorial-step"><span id="tutorialIcon" class="tutorial-icon">1</span><div><p id="tutorialTitle">Select cable sheave 1</p><span id="tutorialText">Press 1 or 2, then hold Q / E to track</span></div></div>
+      </div>
+
+      <div class="controls">
+        <div class="control-key"><span class="arrows">1 2</span><div><strong>SELECT</strong><small>Choose sheave</small></div></div>
+        <div class="control-key"><span class="arrows">Q E</span><div><strong>ROTATE</strong><small>Aim heliostat</small></div></div>
+      </div>
+
+      <div id="completeCard" class="complete-card" aria-live="polite">
+        <span class="complete-mark">✓</span><div><p>LEVEL 1 COMPLETE</p><h2>Level 2 unlocked</h2></div><button id="nextButton" type="button">CONTINUE</button>
+      </div>
+      <div id="destinationCard" class="complete-card retry-card" aria-live="polite">
+        <span class="retry-mark">!</span><div><p>DESTINATION REACHED</p><h2 id="retryMessage">Need 70% illumination</h2></div><button id="retryButton" type="button">RETRY ROUTE</button>
+      </div>
+    </section>
+  </main>
+  <script src="main.js"></script>
+</body>
+</html>
