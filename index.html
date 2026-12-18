@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Gondola Heliostat - Level 3 High-Speed Tracking</title>
+  <title>Gondola Heliostat - Final Mountain Tramway Mission</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -22,7 +22,7 @@
       </button>
     </header>
 
-    <section class="scene-wrap" aria-label="Level 3 high-speed collector tracking with crosswinds and rising water">
+    <section class="scene-wrap" aria-label="Final mountain tramway mission with two fast collectors, gale-force crosswinds, and changing water">
       <svg id="scene" viewBox="0 0 1600 900" role="img" aria-label="Two mountain tramway cable lanes with fast moving collectors, look-ahead markers, heliostat mirrors, and lower control station">
         <defs>
           <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
@@ -194,16 +194,20 @@
       </svg>
 
       <aside class="mission-card">
-        <div class="mission-heading"><span class="mission-number">10</span><div><p>PHASE 10 · LEVEL 3</p><h2>Advanced water management</h2></div></div>
-        <div class="objective-row"><span class="water-signal" aria-hidden="true">!</span><span>Keep both collectors lit as rising water disables levers</span></div>
+        <div class="mission-heading"><span class="mission-number">12</span><div><p>PHASE 12 · LEVEL 3 FINAL</p><h2>Mountain tramway mission</h2></div></div>
+        <div class="objective-row"><span class="water-signal" aria-hidden="true">!</span><span>Maintain 70% illumination on each collector until time runs out</span></div>
+        <div class="mission-timer">
+          <span>MISSION TIME · 70% EACH</span>
+          <strong id="missionTimer">02:00</strong>
+        </div>
       </aside>
 
       <aside class="water-monitor" aria-label="Station water level">
         <div class="water-monitor-heading"><span class="water-drop" aria-hidden="true">↓</span><div><p>LOWER STATION</p><h2>WATER LEVEL</h2></div><strong id="waterPercent">04%</strong></div>
-        <div class="water-countdown"><span id="waterCountdownLabel">NEXT WATER RISE</span><strong id="waterCountdown">5s</strong></div>
+        <div class="water-countdown"><span id="waterCountdownLabel">NEXT WATER RISE</span><strong id="waterCountdown">10s</strong></div>
         <div class="water-gauge" role="progressbar" aria-label="Lower station water level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="4"><div id="waterGaugeFill" class="water-gauge-fill"></div><span class="gauge-mark mark-one"></span><span class="gauge-mark mark-two"></span><span class="gauge-mark mark-three"></span></div>
         <div class="water-gauge-labels"><span>SAFE</span><span>CONTROL LINE</span><span>CRITICAL</span></div>
-        <p id="waterWarning" class="water-warning" role="status" aria-live="polite">Water rises every 5 seconds. Mirror controls stay available with 1 / 2 and Q / E.</p>
+        <p id="waterWarning" class="water-warning" role="status" aria-live="polite">Water changes every 10 seconds. Mirror controls stay available with 1 / 2 and Q / E.</p>
       </aside>
 
       <aside class="crosswind-monitor" aria-label="Gale-force crosswind conditions">
@@ -211,8 +215,8 @@
         <div class="wind-gauge" role="progressbar" aria-label="Crosswind gust strength" aria-valuemin="0" aria-valuemax="180" aria-valuenow="148"><i id="windGaugeFill"></i></div>
         <p>Gusts drive cables and mirrors harder. Use the +1.8s reticle and correct drift with Q / E.</p>
         <div class="lane-targets" aria-label="Collector lane tracking">
-          <button id="laneSelect1" class="lane-target selected" type="button" aria-label="Select collector on lane 1, 28-second route" aria-pressed="true"><span>LANE 1 · 28s</span><strong id="laneLight1">NEEDS AIM</strong></button>
-          <button id="laneSelect2" class="lane-target" type="button" aria-label="Select collector on lane 2, 22-second route" aria-pressed="false"><span>LANE 2 · 22s</span><strong id="laneLight2">NEEDS AIM</strong></button>
+          <button id="laneSelect1" class="lane-target selected" type="button" aria-label="Select collector on lane 1, 28-second route" aria-pressed="true"><span>LANE 1 · 28s</span><strong id="laneLight1">OFF · 0%</strong></button>
+          <button id="laneSelect2" class="lane-target" type="button" aria-label="Select collector on lane 2, 22-second route" aria-pressed="false"><span>LANE 2 · 22s</span><strong id="laneLight2">OFF · 0%</strong></button>
         </div>
         <p id="beamStatus" class="beam-status">Adjust mirror 1 to restore sunlight.</p>
       </aside>
@@ -233,6 +237,19 @@
         <div class="control-key"><span class="arrows">Q E</span><div><strong>ROTATE</strong><small>Aim heliostat</small></div></div>
       </div>
 
+      <div id="missionResult" class="mission-result" hidden>
+        <section class="mission-result-card" role="dialog" aria-modal="true" aria-labelledby="missionResultTitle">
+          <p id="missionResultEyebrow">FINAL MISSION RESULTS</p>
+          <h2 id="missionResultTitle">Mission complete</h2>
+          <p id="missionResultMessage"></p>
+          <div class="mission-result-stats">
+            <div><span>SCORE / 2400</span><strong id="resultScore">0</strong></div>
+            <div><span>ACCURACY</span><strong id="resultAccuracy">0%</strong></div>
+            <div><span>TIME</span><strong id="resultTime">02:00</strong></div>
+          </div>
+          <button id="restartMission" type="button">PLAY AGAIN</button>
+        </section>
+      </div>
     </section>
   </main>
   <script src="main.js"></script>

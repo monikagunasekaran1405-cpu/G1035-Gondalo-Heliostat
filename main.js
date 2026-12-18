@@ -14,6 +14,16 @@ const waterCountdownLabel = document.getElementById("waterCountdownLabel");
 const leverAvailability = document.getElementById("leverAvailability");
 const windReading = document.getElementById("windReading");
 const beamStatus = document.getElementById("beamStatus");
+const missionTimer = document.getElementById("missionTimer");
+const missionResult = document.getElementById("missionResult");
+const missionResultEyebrow = document.getElementById("missionResultEyebrow");
+const missionResultTitle = document.getElementById("missionResultTitle");
+const missionResultMessage = document.getElementById("missionResultMessage");
+const resultScore = document.getElementById("resultScore");
+const resultAccuracy = document.getElementById("resultAccuracy");
+const resultTime = document.getElementById("resultTime");
+const restartMissionButton = document.getElementById("restartMission");
+const levelThreeDot = document.getElementById("level3Dot");
 const windGauge = document.querySelector(".wind-gauge");
 const windGaugeFill = document.getElementById("windGaugeFill");
 const laneStatusLabels = [document.getElementById("laneLight1"), document.getElementById("laneLight2")];
@@ -25,8 +35,10 @@ const cablePaths = [
   { element: document.getElementById("cableFront2"), startY: 353, middleY: 455, endY: 557 }
 ];
 
-const waterRiseInterval = 5000;
+const waterRiseInterval = 10000;
 const waterRiseStep = 10;
+const missionDuration = 120000;
+const requiredIllumination = 70;
 const routeStartX = 100;
 const routeEndX = 1500;
 const lookAheadMs = 1800;
@@ -75,6 +87,9 @@ const sheaves = [
 
 let selectedIndex = 0;
 let elapsed = 0;
+let missionElapsed = 0;
+let missionFinished = false;
+const laneIlluminationMs = [0, 0];
 let waterCycleElapsed = 0;
 let waterLevel = initialWaterPercent;
 let waterDirection = 1;
@@ -132,6 +147,40 @@ function getLanePosition(lane, time, gustStrength = getGustStrength(time)) {
   };
 }
 
+function formatMissionTime(milliseconds) {
+  const totalSeconds = Math.ceil(Math.max(0, milliseconds) / 1000);
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+  return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+}
+
+function finishMission() {
+  if (missionFinished) return;
+  missionFinished = true;
+  const lanePercentages = laneIlluminationMs.map(time => Math.min(100, time / missionDuration * 100));
+  const won = lanePercentages.every(percentage => percentage >= requiredIllumination);
+  const score = Math.round(laneIlluminationMs.reduce((total, time) => total + time, 0) / 1000 * 10);
+  const accuracy = Math.round(lanePercentages.reduce((total, percentage) => total + percentage, 0) / lanePercentages.length);
+  const percentageSummary = lanePercentages.map((percentage, index) => `Lane ${index + 1}: ${Math.floor(percentage)}%`).join(" · ");
+
+  missionResultEyebrow.textContent = won ? "FINAL MISSION VICTORY" : "FINAL MISSION RESULTS";
+  missionResultTitle.textContent = won ? "Victory!" : "Mission incomplete";
+  missionResultMessage.textContent = won
+    ? `Both collectors met the ${requiredIllumination}% illumination requirement.`
+    : `${percentageSummary}. Both lanes need ${requiredIllumination}% illumination.`;
+  resultScore.textContent = String(score);
+  resultAccuracy.textContent = `${accuracy}%`;
+  resultTime.textContent = formatMissionTime(missionElapsed);
+  restartMissionButton.textContent = won ? "PLAY AGAIN" : "RETRY MISSION";
+  missionResult.classList.toggle("won", won);
+  missionResult.classList.toggle("failed", !won);
+  levelThreeDot.classList.toggle("complete", won);
+  levelThreeDot.classList.toggle("active", !won);
+  levelThreeDot.setAttribute("aria-label", won ? "Level 3 complete" : "Level 3 in progress");
+  missionResult.hidden = false;
+  restartMissionButton.focus();
+}
+
 laneButtons.forEach((button, index) => {
   button.addEventListener("click", () => selectMirror(index));
 });
@@ -157,6 +206,7 @@ sheaves.forEach((sheave, index) => {
 });
 
 window.addEventListener("keydown", event => {
+  if (missionFinished) return;
   if (event.key === "1" || event.key === "2") {
     selectMirror(Number(event.key) - 1);
     return;
@@ -225,7 +275,7 @@ function updateWater(time) {
 
   let stage = 0;
   let message = waterDirection > 0
-    ? "Water rises every 5 seconds. Mirror controls stay available with 1 / 2 and Q / E."
+    ? "Water changes every 10 seconds. Mirror controls stay available with 1 / 2 and Q / E."
     : "Water is receding. All lower controls are clear; use 1 / 2 and Q / E to keep tracking.";
   if (waterDirection > 0) {
     if (waterLevel >= 80) {
@@ -294,9 +344,14 @@ function updateWater(time) {
 }
 
 function animate(time) {
+  if (missionFinished) return;
   const delta = previousFrameTime === null ? 0 : Math.min(time - previousFrameTime, 100);
   previousFrameTime = time;
   elapsed += delta;
+  const missionDelta = Math.min(delta, missionDuration - missionElapsed);
+  missionElapsed += missionDelta;
+  const timerText = formatMissionTime(missionDuration - missionElapsed);
+  if (missionTimer.textContent !== timerText) missionTimer.textContent = timerText;
   waterCycleElapsed += delta;
   if (waterCycleElapsed >= waterRiseInterval) {
     waterCycleElapsed -= waterRiseInterval;
@@ -332,8 +387,11 @@ function animate(time) {
   });
   const alignedLanes = lanes.map((lane, index) => setBeam(mirrors[index], lane));
   alignedLanes.forEach((aligned, index) => {
-    laneStatusLabels[index].textContent = aligned ? "ILLUMINATED" : "NEEDS AIM";
+    if (aligned) laneIlluminationMs[index] += missionDelta;
+    const percentage = Math.floor(laneIlluminationMs[index] / missionDuration * 100);
+    laneStatusLabels[index].textContent = `${aligned ? "LIT" : "OFF"} · ${percentage}%`;
     laneButtons[index].classList.toggle("lit", aligned);
+    laneButtons[index].setAttribute("aria-label", `Select lane ${index + 1}; currently ${aligned ? "illuminated" : "off"}, ${percentage}% mission illumination`);
   });
   const bothAligned = alignedLanes.every(Boolean);
   beamStatus.classList.toggle("aligned", bothAligned);
@@ -360,12 +418,14 @@ function animate(time) {
   document.getElementById("gondola1").setAttribute("transform", `translate(${gondola1X} ${405 - (gondola1X - 230) * 0.127 + cableSway * 0.45})`);
   document.getElementById("gondola2").setAttribute("transform", `translate(${gondola2X} ${555 - (gondola2X - 230) * 0.127 + cableSway * 0.45})`);
 
-  requestAnimationFrame(animate);
+  if (missionElapsed >= missionDuration) finishMission();
+  if (!missionFinished) requestAnimationFrame(animate);
 }
 
 document.getElementById("soundButton").addEventListener("click", event => {
   event.currentTarget.classList.toggle("muted");
 });
+restartMissionButton.addEventListener("click", () => window.location.reload());
 
 selectMirror(0);
 mirrors.forEach((mirror, index) => {
