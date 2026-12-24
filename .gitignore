@@ -1,0 +1,6 @@
+# OS and editor metadata
+.DS_Store
+Thumbs.db
+*.log
+.vscode/
+.idea/
