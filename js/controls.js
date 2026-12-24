@@ -65,7 +65,8 @@ window.HelioGame = window.HelioGame || {};
         const dx = event.clientX - state.dragState.startX;
         const dy = event.clientY - state.dragState.startY;
         const targetAngle = state.dragState.startAngle + dx * 0.42 - dy * 0.28;
-        const delta = targetAngle - state.mirrors[state.dragState.index].angle;
+        const rawDelta = targetAngle - state.mirrors[state.dragState.index].angle;
+        const delta = ((rawDelta + 90) % 180 + 180) % 180 - 90;
         if (Math.abs(delta) > 0.05) {
           rotateMirror(dom, state, state.dragState.index, delta);
         }

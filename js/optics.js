@@ -3,9 +3,10 @@ window.HelioGame = window.HelioGame || {};
 (function (HG) {
   HG.getSunPosition = function getSunPosition(state, level) {
     if (!level.sunArc || !level.sunArc.enabled) {
-      return { x: level.sunArc.startX, y: level.sunArc.baseY };
+      const arc = level.sunArc || { startX: HG.DEFAULT_SUN.x, baseY: HG.DEFAULT_SUN.y };
+      return { x: arc.startX, y: arc.baseY };
     }
-    const progress = HG.clamp(state.missionElapsed / level.durationMs, 0, 1);
+    const progress = HG.clamp(state.missionElapsed / Math.max(1, level.durationMs), 0, 1);
     const x = level.sunArc.startX + (level.sunArc.endX - level.sunArc.startX) * progress;
     const y = level.sunArc.baseY - Math.sin(progress * Math.PI) * level.sunArc.arcHeight;
     return { x, y };
