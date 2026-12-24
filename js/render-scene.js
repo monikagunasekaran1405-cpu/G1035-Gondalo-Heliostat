@@ -26,9 +26,13 @@ window.HelioGame = window.HelioGame || {};
         el.style.opacity = hasTwo ? "" : "0.14";
       }
     });
+    if (dom.gondola2) {
+      dom.gondola2.style.opacity = hasTwo ? "" : "0.28";
+    }
     if (dom.mirrors[1].beam) {
       [dom.mirrors[1].beam, dom.mirrors[1].glow, dom.mirrors[1].sunRay, dom.mirrors[1].sunGlow].forEach(el => {
         el.style.display = hasTwo ? "" : "none";
+        if (!hasTwo) el.classList.remove("active");
       });
     }
     dom.predictionLabels.forEach((label, idx) => {
