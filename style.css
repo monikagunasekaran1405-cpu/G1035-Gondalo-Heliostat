@@ -9,13 +9,23 @@ html,body { width:100%; height:100%; margin:0; overflow:hidden; background:#dbe6
 .brand-mark span:nth-child(1) { height:10px; }.brand-mark span:nth-child(2) { height:17px; }.brand-mark span:nth-child(3) { height:23px; }
 .brand p,.brand h1 { margin:0; }.brand p { font-size:10px; letter-spacing:3px; color:#6d8587; font-weight:800; }.brand h1 { font-size:20px; letter-spacing:2px; line-height:1.05; }
 .level-progress { display:flex; align-items:center; }
-.level-dot { width:30px; height:30px; display:grid; place-items:center; border-radius:50%; border:2px solid #9cafb0; color:#91a3a4; font-size:12px; font-weight:800; }
-.level-dot.active { background:var(--teal); border-color:var(--teal); color:white; box-shadow:0 0 0 5px rgba(45,105,112,.10); }
+.level-dot { width:32px; height:32px; display:grid; place-items:center; padding:0; border-radius:50%; border:2px solid #9cafb0; background:transparent; color:#7b8f90; font-size:12px; font-weight:800; font-family:inherit; cursor:pointer; transition:transform .16s ease, box-shadow .16s ease, background .16s ease; }
+.level-dot:hover { transform:scale(1.08); border-color:var(--teal); }
+.level-dot.active { background:var(--teal); border-color:var(--teal); color:white; box-shadow:0 0 0 5px rgba(45,105,112,.14); }
 .level-dot.complete { background:#64a775; border-color:#64a775; color:white; }
+.level-dot.done-active { background:#4c8e62; border-color:#4c8e62; color:white; box-shadow:0 0 0 5px rgba(100,167,117,.22); }
+.level-dot.zenith.active { background:#b36b24; border-color:#b36b24; box-shadow:0 0 0 5px rgba(244,180,68,.24); }
 .level-dot.unlocked { background:#f4c84b; border-color:#d9ae35; color:#263c40; box-shadow:0 0 0 5px rgba(244,200,75,.16); }
-.progress-line { width:54px; height:2px; background:#bbc7c7; }
-.icon-button { justify-self:end; width:42px; height:42px; display:grid; place-items:center; border:1px solid #aababb; border-radius:50%; background:transparent; color:#4c686b; cursor:pointer; }
+.progress-line { width:44px; height:2px; background:#bbc7c7; }
+.hud-actions { justify-self:end; display:flex; align-items:center; gap:8px; }
+.icon-button { width:40px; height:40px; display:grid; place-items:center; border:1px solid #aababb; border-radius:50%; background:transparent; color:#4c686b; cursor:pointer; transition:background .15s ease, border-color .15s ease; }
+.icon-button:hover { background:rgba(45,105,112,.09); border-color:#46666b; }
+.icon-button[aria-pressed="true"] { background:rgba(45,105,112,.14); border-color:var(--teal); }
 .icon-button svg { width:19px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }.icon-button.muted svg { opacity:.4; }
+.game-shell[data-level="4"] .mission-number { background:#b36b24; }
+.game-shell[data-level="4"] .mission-timer strong { color:#9c5818; }
+.game-shell[data-level="4"] .crosswind-monitor { border-left-color:#f08a46; }
+.game-shell[data-level="1"] .lane-targets { grid-template-columns:1fr; }
 .scene-wrap { position:relative; min-height:0; overflow:hidden; } #scene { width:100%; height:100%; display:block; }
 .cable { fill:none; stroke:#263b3f; stroke-width:3; }.cable.rear { opacity:.55; stroke-width:2; }.cable.foreground { stroke:#1d3236; }
 .cable.lane-two { stroke:#a68a62; stroke-dasharray:9 7; }
