@@ -3,27 +3,43 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Gondola Heliostat - Final Mountain Tramway Mission</title>
+  <meta name="description" content="Gondola Heliostat — a four-level alpine solar-tracking game with moving tramway collectors, crosswind gusts, rising station water, and a zenith sun-arc finale.">
+  <title>Gondola Heliostat — 4-Level Mountain Tramway Mission</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <main class="game-shell">
+  <main class="game-shell" data-level="1">
     <header class="hud">
       <div class="brand">
         <div class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></div>
         <div><p>HELIO TRAINING</p><h1>GONDOLA RANGE</h1></div>
       </div>
-      <div class="level-progress" aria-label="Level progress">
-        <span id="level1Dot" class="level-dot complete" aria-label="Level 1 complete">1</span><span class="progress-line"></span>
-        <span id="level2Dot" class="level-dot complete" aria-label="Level 2 complete">2</span><span class="progress-line"></span><span id="level3Dot" class="level-dot active" aria-label="Level 3 in progress">3</span>
+
+      <nav class="level-progress" aria-label="Level progress">
+        <button id="level1Dot" class="level-dot active" type="button" aria-label="Level 1: Dawn Calibration (active)" aria-current="step">1</button>
+        <span class="progress-line"></span>
+        <button id="level2Dot" class="level-dot" type="button" aria-label="Level 2: Alpine Crosswind">2</button>
+        <span class="progress-line"></span>
+        <button id="level3Dot" class="level-dot" type="button" aria-label="Level 3: Gale Tramway">3</button>
+        <span class="progress-line"></span>
+        <button id="level4Dot" class="level-dot zenith" type="button" aria-label="Level 4: Zenith Finale">4</button>
+      </nav>
+
+      <div class="hud-actions">
+        <button id="menuButton" class="icon-button" type="button" aria-label="Open level select" title="Levels">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <button id="pauseButton" class="icon-button" type="button" aria-label="Pause mission" aria-pressed="false" title="Pause (P)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>
+        </button>
+        <button id="soundButton" class="icon-button" type="button" aria-label="Toggle sound" aria-pressed="false" title="Mute (M)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4zm12.5-1.5a7 7 0 010 9M19 5a10 10 0 010 14"/></svg>
+        </button>
       </div>
-      <button id="soundButton" class="icon-button" type="button" aria-label="Toggle sound">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4zm12.5-1.5a7 7 0 010 9M19 5a10 10 0 010 14"/></svg>
-      </button>
     </header>
 
-    <section class="scene-wrap" aria-label="Final mountain tramway mission with two fast collectors, gale-force crosswinds, and changing water">
-      <svg id="scene" viewBox="0 0 1600 900" role="img" aria-label="Two mountain tramway cable lanes with fast moving collectors, look-ahead markers, heliostat mirrors, and lower control station">
+    <section class="scene-wrap" aria-label="Four-level alpine heliostat tramway game">
+      <svg id="scene" viewBox="0 0 1600 900" role="img" aria-label="Mountain tramway cable lanes with moving collectors, look-ahead markers, heliostat mirrors, and lower control station">
         <defs>
           <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stop-color="#78a6c2"/><stop offset=".58" stop-color="#b9d1dc"/><stop offset="1" stop-color="#eef1eb"/>
@@ -40,13 +56,20 @@
           <radialGradient id="sunGlow">
             <stop offset="0" stop-color="#fffbd1" stop-opacity="1"/><stop offset=".25" stop-color="#fff6a6" stop-opacity=".9"/><stop offset="1" stop-color="#ffd56d" stop-opacity="0"/>
           </radialGradient>
+          <radialGradient id="lockFlareGrad" cx="50%" cy="42%" r="50%">
+            <stop offset="0" stop-color="#fff6a8" stop-opacity="0.34"/>
+            <stop offset="1" stop-color="#ffe16f" stop-opacity="0"/>
+          </radialGradient>
           <filter id="softBlur"><feGaussianBlur stdDeviation="7"/></filter>
           <clipPath id="stationClip"><rect x="1067" y="620" width="486" height="270" rx="5"/></clipPath>
         </defs>
 
         <rect width="1600" height="900" fill="url(#sky)"/>
-        <circle cx="1360" cy="155" r="145" fill="url(#sunGlow)" class="sun-glow"/>
-        <circle cx="1360" cy="155" r="44" fill="#fffbe0" opacity=".95"/><circle cx="1360" cy="155" r="31" fill="#fff5a6"/>
+        <rect id="dualLockFlare" width="1600" height="900" fill="url(#lockFlareGrad)" class="dual-lock-flare"/>
+        <path id="sunArcPath" class="sun-arc-path" d="M 1410 185 Q 1215 25 1020 185" style="display:none"/>
+        <circle id="sunGlow" cx="1360" cy="155" r="145" fill="url(#sunGlow)" class="sun-glow"/>
+        <circle id="sunOuter" cx="1360" cy="155" r="44" fill="#fffbe0" opacity=".95"/>
+        <circle id="sunCore" cx="1360" cy="155" r="31" fill="#fff5a6"/>
 
         <g class="clouds">
           <g opacity=".62" transform="translate(180 150)">
@@ -55,6 +78,15 @@
           <g opacity=".48" transform="translate(1030 290)">
             <ellipse cx="0" cy="20" rx="100" ry="16" fill="#fff"/><ellipse cx="55" cy="10" rx="48" ry="25" fill="#fff"/>
           </g>
+        </g>
+
+        <g id="windStreaks" class="wind-streaks" aria-hidden="true">
+          <line x1="120" y1="210" x2="340" y2="198"/>
+          <line x1="560" y1="160" x2="820" y2="144"/>
+          <line x1="940" y1="260" x2="1190" y2="244"/>
+          <line x1="280" y1="340" x2="540" y2="322"/>
+          <line x1="740" y1="380" x2="1040" y2="360"/>
+          <line x1="1180" y1="430" x2="1460" y2="412"/>
         </g>
 
         <g class="mountains">
@@ -71,12 +103,14 @@
         </g>
 
         <g class="tram-lines">
-          <path id="cableRear1" d="M-80 381Q800 483 1680 585" class="cable rear lane-two"/><path id="cableRear2" d="M-80 411Q800 513 1680 615" class="cable rear lane-two"/>
-          <path id="cableFront1" d="M-80 323Q800 425 1680 527" class="cable foreground"/><path id="cableFront2" d="M-80 353Q800 455 1680 557" class="cable foreground"/>
+          <path id="cableRear1" d="M-80 381Q800 483 1680 585" class="cable rear lane-two"/>
+          <path id="cableRear2" d="M-80 411Q800 513 1680 615" class="cable rear lane-two"/>
+          <path id="cableFront1" d="M-80 323Q800 425 1680 527" class="cable foreground"/>
+          <path id="cableFront2" d="M-80 353Q800 455 1680 557" class="cable foreground"/>
         </g>
         <g class="lane-markers" aria-hidden="true">
           <g transform="translate(36 332)"><rect width="82" height="25" rx="4"/><text x="41" y="17" text-anchor="middle">LANE 1</text></g>
-          <g transform="translate(36 390)"><rect width="82" height="25" rx="4"/><text x="41" y="17" text-anchor="middle">LANE 2</text></g>
+          <g id="laneMarker2" transform="translate(36 390)"><rect width="82" height="25" rx="4"/><text x="41" y="17" text-anchor="middle">LANE 2</text></g>
         </g>
 
         <g class="towers">
@@ -110,11 +144,11 @@
         </g>
         <g id="prediction1" class="prediction-marker" transform="translate(100 313.7)" aria-hidden="true">
           <circle r="58"/><path d="M-72 0h14M58 0h14M0-72v14M0 58v14"/>
-          <text x="0" y="-66" text-anchor="middle">+1.8s</text>
+          <text x="0" y="-66" text-anchor="middle">+1.0s</text>
         </g>
         <g id="prediction2" class="prediction-marker lane-two" transform="translate(450 418.25) scale(.8)" aria-hidden="true">
           <circle r="58"/><path d="M-72 0h14M58 0h14M0-72v14M0 58v14"/>
-          <text x="0" y="-66" text-anchor="middle">+1.8s</text>
+          <text x="0" y="-66" text-anchor="middle">+1.4s</text>
         </g>
 
         <g id="beamGroup">
@@ -139,7 +173,7 @@
           <circle r="9" class="sheave-hub"/><circle r="64" class="sheave-hit"/>
         </g>
 
-        <g id="mirrorMount" class="mirror-mount selected" tabindex="0" role="button" aria-label="Sun mirror mount 1. Click to select its sheave; use Q and E to aim." transform="translate(650 680)">
+        <g id="mirrorMount" class="mirror-mount selected" tabindex="0" role="button" aria-label="Sun mirror mount 1. Drag or press Q and E to aim." transform="translate(650 680)">
           <ellipse cx="0" cy="66" rx="96" ry="13" fill="#263a3d" opacity=".25"/><line x1="0" y1="58" x2="0" y2="18" class="mount-leg"/>
           <path d="M-38 58L38 58L25 78H-25Z" fill="#26383b"/>
           <g id="mirrorPanel" transform="rotate(8)">
@@ -151,7 +185,7 @@
           <circle cx="0" cy="16" r="11" fill="#d8e5e1" stroke="#43595c" stroke-width="5"/>
           <g class="selection-ring"><ellipse cx="0" cy="0" rx="92" ry="40"/><path d="M-92 0h18M74 0h18M0-40v18M0 22v18"/></g>
         </g>
-        <g id="mirrorMount2" class="mirror-mount" tabindex="0" role="button" aria-label="Sun mirror mount 2. Click to select its sheave; use Q and E to aim." transform="translate(980 680)">
+        <g id="mirrorMount2" class="mirror-mount" tabindex="0" role="button" aria-label="Sun mirror mount 2. Drag or press Q and E to aim." transform="translate(980 680)">
           <ellipse cx="0" cy="66" rx="96" ry="13" fill="#263a3d" opacity=".25"/><line x1="0" y1="58" x2="0" y2="18" class="mount-leg"/>
           <path d="M-38 58L38 58L25 78H-25Z" fill="#26383b"/>
           <g id="mirrorPanel2" transform="rotate(-150)">
@@ -194,60 +228,89 @@
       </svg>
 
       <aside class="mission-card">
-        <div class="mission-heading"><span class="mission-number">12</span><div><p>PHASE 12 · LEVEL 3 FINAL</p><h2>Mountain tramway mission</h2></div></div>
-        <div class="objective-row"><span class="water-signal" aria-hidden="true">!</span><span>Maintain 70% illumination on each collector until time runs out</span></div>
+        <div class="mission-heading"><span id="missionNumber" class="mission-number">01</span><div><p id="missionPhase">PHASE 1 · LEVEL 1 TRAINING</p><h2 id="missionTitle">Dawn calibration</h2></div></div>
+        <div class="objective-row"><span class="water-signal" aria-hidden="true">!</span><span id="missionObjective">Maintain 65% illumination on lane 1 until time runs out</span></div>
         <div class="mission-timer">
-          <span>MISSION TIME · 70% EACH</span>
-          <strong id="missionTimer">02:00</strong>
+          <span id="missionTargetTag">MISSION TIME · 65% TARGET</span>
+          <strong id="missionTimer">01:00</strong>
         </div>
       </aside>
 
       <aside class="water-monitor" aria-label="Station water level">
         <div class="water-monitor-heading"><span class="water-drop" aria-hidden="true">↓</span><div><p>LOWER STATION</p><h2>WATER LEVEL</h2></div><strong id="waterPercent">04%</strong></div>
-        <div class="water-countdown"><span id="waterCountdownLabel">NEXT WATER RISE</span><strong id="waterCountdown">10s</strong></div>
+        <div class="water-countdown"><span id="waterCountdownLabel">RESERVOIR</span><strong id="waterCountdown">CALM</strong></div>
         <div class="water-gauge" role="progressbar" aria-label="Lower station water level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="4"><div id="waterGaugeFill" class="water-gauge-fill"></div><span class="gauge-mark mark-one"></span><span class="gauge-mark mark-two"></span><span class="gauge-mark mark-three"></span></div>
         <div class="water-gauge-labels"><span>SAFE</span><span>CONTROL LINE</span><span>CRITICAL</span></div>
-        <p id="waterWarning" class="water-warning" role="status" aria-live="polite">Water changes every 10 seconds. Mirror controls stay available with 1 / 2 and Q / E.</p>
+        <p id="waterWarning" class="water-warning" role="status" aria-live="polite">Calm reservoir. All lower levers remain online during dawn training.</p>
       </aside>
 
-      <aside class="crosswind-monitor" aria-label="Gale-force crosswind conditions">
-        <div class="crosswind-heading"><span class="wind-arrow" aria-hidden="true">↗</span><div><p>WIND ALERT</p><strong>GALE-FORCE</strong></div><b id="windReading">148%</b></div>
-        <div class="wind-gauge" role="progressbar" aria-label="Crosswind gust strength" aria-valuemin="0" aria-valuemax="180" aria-valuenow="148"><i id="windGaugeFill"></i></div>
-        <p>Gusts drive cables and mirrors harder. Use the +1.8s reticle and correct drift with Q / E.</p>
+      <aside class="crosswind-monitor" aria-label="Crosswind conditions">
+        <div class="crosswind-heading"><span class="wind-arrow" aria-hidden="true">↗</span><div><p>WIND ALERT</p><strong id="windLabel">CALM BREEZE</strong></div><b id="windReading">20%</b></div>
+        <div class="wind-gauge" role="progressbar" aria-label="Crosswind gust strength" aria-valuemin="0" aria-valuemax="180" aria-valuenow="20"><i id="windGaugeFill"></i></div>
+        <p id="windHint">Air is nearly still. Drag the mirror or hold Q / E to stay locked on lane 1.</p>
         <div class="lane-targets" aria-label="Collector lane tracking">
-          <button id="laneSelect1" class="lane-target selected" type="button" aria-label="Select collector on lane 1, 28-second route" aria-pressed="true"><span>LANE 1 · 28s</span><strong id="laneLight1">OFF · 0%</strong></button>
-          <button id="laneSelect2" class="lane-target" type="button" aria-label="Select collector on lane 2, 22-second route" aria-pressed="false"><span>LANE 2 · 22s</span><strong id="laneLight2">OFF · 0%</strong></button>
+          <button id="laneSelect1" class="lane-target selected" type="button" aria-label="Select lane 1" aria-pressed="true"><span id="laneLabel1">LANE 1 · 42s</span><strong id="laneLight1">OFF · 0%</strong></button>
+          <button id="laneSelect2" class="lane-target" type="button" aria-label="Select lane 2" aria-pressed="false"><span id="laneLabel2">LANE 2 · 30s</span><strong id="laneLight2">OFF · 0%</strong></button>
         </div>
-        <p id="beamStatus" class="beam-status">Adjust mirror 1 to restore sunlight.</p>
+        <p id="beamStatus" class="beam-status">Adjust mirror 1 with Q / E or drag to hit the collector.</p>
       </aside>
 
       <aside class="lever-console" aria-label="Lower control levers">
         <div class="lever-console-title"><span>LOWER CONTROL LEVERS</span><span id="leverAvailability">3 / 3 ONLINE</span></div>
-        <div class="lever-row" data-flood-level="44"><div><strong>TRANSFER GATE</strong><small>LOW POSITION</small></div><button type="button" class="lever-button" aria-pressed="false">ENGAGE</button><span class="lever-state">READY</span></div>
-        <div class="lever-row" data-flood-level="62"><div><strong>CABLE BRAKE</strong><small>MID POSITION</small></div><button type="button" class="lever-button" aria-pressed="false">ENGAGE</button><span class="lever-state">READY</span></div>
-        <div class="lever-row" data-flood-level="80"><div><strong>DRAIN PUMP</strong><small>HIGH POSITION</small></div><button type="button" class="lever-button" aria-pressed="false">ENGAGE</button><span class="lever-state">READY</span></div>
+        <div class="lever-row" data-lever-id="gate" data-flood-level="44"><div><strong>TRANSFER GATE</strong><small>STABILIZE LANE 1 · 44%</small></div><button type="button" class="lever-button" aria-pressed="false">ENGAGE</button><span class="lever-state">READY</span></div>
+        <div class="lever-row" data-lever-id="brake" data-flood-level="62"><div><strong>CABLE BRAKE</strong><small>SLOW LANES 20% · 62%</small></div><button type="button" class="lever-button" aria-pressed="false">ENGAGE</button><span class="lever-state">READY</span></div>
+        <div class="lever-row" data-lever-id="pump" data-flood-level="80"><div><strong>DRAIN PUMP</strong><small>SHED WATER 10% · 80%</small></div><button type="button" class="lever-button" aria-pressed="false">ENGAGE</button><span class="lever-state">READY</span></div>
       </aside>
 
       <div id="tutorial" class="tutorial">
-        <div class="tutorial-step"><span id="tutorialIcon" class="tutorial-icon">1</span><div><p id="tutorialTitle">Predict collector movement</p><span id="tutorialText">Follow the +1.8s reticle; use Q / E to re-aim</span></div></div>
+        <div class="tutorial-step"><span id="tutorialIcon" class="tutorial-icon">1</span><div><p id="tutorialTitle">Lock onto lane 1</p><span id="tutorialText">Hold Q / E or drag mirror 1 · +1.0s reticle</span></div></div>
       </div>
 
       <div class="controls">
         <div class="control-key"><span class="arrows">1 2</span><div><strong>SELECT</strong><small>Switch lane</small></div></div>
-        <div class="control-key"><span class="arrows">Q E</span><div><strong>ROTATE</strong><small>Aim heliostat</small></div></div>
+        <div class="control-key"><span class="arrows">Q E</span><div><strong>ROTATE</strong><small>Hold / Shift fast</small></div></div>
+      </div>
+
+      <div id="levelSelectOverlay" class="overlay-screen">
+        <section class="overlay-card" role="dialog" aria-modal="true" aria-labelledby="levelSelectTitle">
+          <p class="overlay-eyebrow">HELIO TRAINING · 4-LEVEL CAMPAIGN</p>
+          <h2 id="levelSelectTitle">Gondola Heliostat</h2>
+          <p class="overlay-subtitle">Aim solar mirrors onto moving alpine collectors, counter crosswind sway, manage rising station water, and track the zenith sun arc.</p>
+          <div id="levelCards" class="level-cards-grid"></div>
+          <div class="overlay-actions">
+            <button id="startCampaignButton" class="primary-button" type="button">START LEVEL 1</button>
+          </div>
+        </section>
+      </div>
+
+      <div id="pauseOverlay" class="overlay-screen" hidden>
+        <section class="overlay-card compact" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
+          <p class="overlay-eyebrow">MISSION PAUSED</p>
+          <h2 id="pauseTitle">Standing by</h2>
+          <div class="overlay-actions stacked">
+            <button id="resumeButton" class="primary-button" type="button">RESUME</button>
+            <button id="pauseRestartButton" class="secondary-button" type="button">RESTART LEVEL</button>
+            <button id="pauseMenuButton" class="secondary-button" type="button">LEVEL SELECT</button>
+          </div>
+        </section>
       </div>
 
       <div id="missionResult" class="mission-result" hidden>
         <section class="mission-result-card" role="dialog" aria-modal="true" aria-labelledby="missionResultTitle">
-          <p id="missionResultEyebrow">FINAL MISSION RESULTS</p>
+          <p id="missionResultEyebrow">MISSION RESULTS</p>
           <h2 id="missionResultTitle">Mission complete</h2>
           <p id="missionResultMessage"></p>
           <div class="mission-result-stats">
-            <div><span>SCORE / 2400</span><strong id="resultScore">0</strong></div>
+            <div><span id="resultScoreLabel">SCORE / 2400</span><strong id="resultScore">0</strong></div>
             <div><span>ACCURACY</span><strong id="resultAccuracy">0%</strong></div>
             <div><span>TIME</span><strong id="resultTime">02:00</strong></div>
           </div>
-          <button id="restartMission" type="button">PLAY AGAIN</button>
+          <div id="resultSummaryGrid" class="result-summary-grid" hidden></div>
+          <div class="result-actions">
+            <button id="nextLevelButton" class="primary-button" type="button" hidden>NEXT LEVEL</button>
+            <button id="restartMission" class="secondary-button" type="button">PLAY AGAIN</button>
+            <button id="resultMenuButton" class="secondary-button" type="button">LEVELS</button>
+          </div>
         </section>
       </div>
     </section>
