@@ -29,6 +29,12 @@ window.HelioGame = window.HelioGame || {};
           HG.audio.unlock();
           loadLevel(idx, true);
         });
+        const cleared = HG.storage.getCompletedCount();
+        dom.startCampaignButton.textContent = cleared > 0 && cleared < HG.LEVEL_CONFIGS.length
+          ? `CONTINUE (${cleared}/4 CLEARED)`
+          : cleared === HG.LEVEL_CONFIGS.length
+            ? "REPLAY CAMPAIGN"
+            : "START LEVEL 1";
       }
     }
 
@@ -71,6 +77,7 @@ window.HelioGame = window.HelioGame || {};
       dom.missionResult.hidden = true;
       setPauseVisible(false);
       setLevelSelectVisible(!autoStart);
+      dom.pauseButton.disabled = !autoStart;
       dom.pauseButton.setAttribute("aria-pressed", "false");
       startLoop();
     }
@@ -145,6 +152,7 @@ window.HelioGame = window.HelioGame || {};
       dom.missionResult.classList.toggle("won", won);
       dom.missionResult.classList.toggle("failed", !won);
       dom.missionResult.hidden = false;
+      dom.pauseButton.disabled = true;
       (won && !isFinalLevel ? dom.nextLevelButton : dom.restartMissionButton).focus();
     }
 
@@ -171,6 +179,8 @@ window.HelioGame = window.HelioGame || {};
         state.heldKeys.clear();
         state.dragState = null;
         dom.missionResult.hidden = true;
+        dom.pauseButton.disabled = true;
+        dom.pauseButton.setAttribute("aria-pressed", "false");
         setPauseVisible(false);
         setLevelSelectVisible(true);
         HG.audio.updateWind(0, false);
@@ -243,7 +253,9 @@ window.HelioGame = window.HelioGame || {};
     dom.menuButton.addEventListener("click", actions.openMenu);
     dom.startCampaignButton.addEventListener("click", () => {
       HG.audio.unlock();
-      loadLevel(0, true);
+      const progress = HG.storage.load();
+      const nextIndex = HG.LEVEL_CONFIGS.findIndex(cfg => !(progress.levels[cfg.id] && progress.levels[cfg.id].won));
+      loadLevel(nextIndex === -1 ? 0 : nextIndex, true);
     });
     dom.resumeButton.addEventListener("click", actions.togglePause);
     dom.pauseRestartButton.addEventListener("click", actions.restartLevel);
