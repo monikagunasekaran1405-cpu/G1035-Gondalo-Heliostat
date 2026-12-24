@@ -150,6 +150,14 @@ html,body { width:100%; height:100%; margin:0; overflow:hidden; background:#dbe6
   .tutorial { bottom:12px; }
 }
 @media (max-width:640px) {
+  .hud { padding:0 12px; gap:6px; }
+  .brand-mark { width:30px; height:30px; }
+  .brand h1 { font-size:13px; letter-spacing:1px; }
+  .brand p { font-size:8px; letter-spacing:1.6px; }
+  .level-dot { width:26px; height:26px; font-size:10px; }
+  .progress-line { width:16px; }
+  .hud-actions { gap:5px; }
+  .icon-button { width:32px; height:32px; }
   .mission-card { left:12px; width:270px; transform:scale(.76); }
   .water-monitor { width:calc(50% - 16px); }
   .crosswind-monitor { width:calc(50% - 55px); padding:9px 8px; }
@@ -163,4 +171,6 @@ html,body { width:100%; height:100%; margin:0; overflow:hidden; background:#dbe6
   .lane-target strong { font-size:7px; }
   .lever-console { width:calc(50% - 12px); padding:9px 7px 7px; }
   .lever-row { grid-template-columns:minmax(0,1fr) 58px 47px; gap:4px; }
+  .level-cards-grid { grid-template-columns:1fr; }
+  .result-summary-grid { grid-template-columns:repeat(2,1fr); }
 }
